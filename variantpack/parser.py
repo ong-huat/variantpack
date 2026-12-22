@@ -243,6 +243,11 @@ def generate(project_dir, out_dir):
 
 
 def main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv[:1] == ["mcp"]:  # MCP server 模式：python3 -m variantpack mcp
+        from .mcp_server import serve
+        return serve()
     import argparse
     ap = argparse.ArgumentParser(prog="variantpack",
         description="一板多版装配包生成：解析嘉立创 EDA .eprj3 工程，输出各变体 BOM/CPL/差异矩阵")

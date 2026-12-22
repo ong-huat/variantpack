@@ -6,7 +6,7 @@
 
 零依赖 Python（标准库），离线可跑，不依赖大模型。
 
-## 当前状态（2026-12-21，立项审核通过后正式开发）
+## 当前状态（2026-12-22，立项审核通过后正式开发）
 
 已用真实工程样本（嘉立创 EDA 专业版 4.1.128 导出的 555 练习板，含装配变体 VariantA）验证：
 
@@ -15,6 +15,10 @@
 - 生成 Basic 与各变体的 BOM CSV、贴片坐标 CPL CSV、变体差异矩阵 CSV
 - 自测：Basic 5 器件 / 4 行 BOM；VariantA 装配 4 个、LED1 不装配、3 行 BOM、4 行 CPL
 - 冲突审计（2026-12-21 新增）：重复位号、缺封装/坐标、缺 LCSC 编号、封装与器件对不上、变体覆盖不存在位号、未验证覆盖字段、全不装配变体；输出 audit.md / audit.json，`--check` 为 CI 门禁（有 error 退出码 2）。真实样本 0 冲突，合成含错工程 6 类规则全检出
+
+- MCP server（2026-12-22 新增）：stdio 零依赖，`python3 -m variantpack mcp` 启动，
+  供 AI Agent 调用 `variantpack_inspect` / `variantpack_audit` / `variantpack_generate`
+  三个工具；协议握手、工具实调、错误路径与 stdio 端到端均有自测
 
 替代件覆盖字段尚未验证，列入路线图，不假装已支持。
 
@@ -40,14 +44,14 @@ python3 -m pytest tests/ -q   # 或 python3 tests/test_parser.py
 | 4 | 替代件覆盖（同位号跨变体换料） | 构造替代件样本实测 | ⏳ 待验证 |
 | 5 | 冲突审计：重复位号、封装不一致、缺 LCSC 编号、覆盖残留等 | 合成含错工程 6 类规则全检出，真实样本 0 误报 | ✅ 已验证 |
 | 6 | CI 门禁模式：冲突未清零退出码非零 | `--check` 真实样本退出码 0，含 error 退出码 2 | ✅ 已验证 |
-| 7 | MCP server（stdio）供 AI Agent 调用 | Agent 调用生成生产包 | ⏳ 计划 |
+| 7 | MCP server（stdio）供 AI Agent 调用 | 自测模拟 Agent 握手并调用审计/生成 | ✅ 已验证（自测） |
 | 8 | 3 个可运行案例（真实工程 / 合成含错 / 多变体） | README 命令可复现 | ⏳ 案例 1 已有 |
 
 ## 路线图
 
 1. 解析器与变体引擎（进行中）
 2. 冲突审计规则 + 报告（已完成：audit.md / audit.json）
-3. CI 门禁模式 + MCP server
+3. CI 门禁模式 + MCP server（已完成）
 4. 3 个案例固化、演示视频、提交
 
 ## 说明
