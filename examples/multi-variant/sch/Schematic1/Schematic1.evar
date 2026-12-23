@@ -1,0 +1,16 @@
+{"type":"DOCHEAD"}||{"docType":"COMPONENT_GROUP_DATA","client":"29795b348bc09db4","uuid":"395261025524b7fd@cc5f7e8a0b787983","updateTime":1797699697477,"version":"1797699697477","editVersion":"4.1.128","user":{}}|
+{"type":"GROUP_DATA","ticket":614,"id":"b50694dd144548f5"}||{"Add into BOM":"no"}|
+{"type":"DOCHEAD","ticket":609}||{"docType":"VARIANT","client":"29795b348bc09db4","uuid":"29cf5b50f3f92e8c","updateTime":1797699677289,"version":"1797699677289","editVersion":"4.1.128","user":{}}|
+{"type":"META","ticket":609,"id":"META"}||{"title":"VariantA","schematicId":"a398f86fd16fab92","description":""}|
+{"type":"META_Z_INDEX","ticket":610,"id":"META_Z_INDEX"}||{"zIndex":1}|
+{"type":"VARIANT_GROUPED","ticket":611,"id":"VARIANT_GROUPED"}||{"notGrouped":false}|
+{"type":"DOCHEAD","ticket":612}||{"docType":"COMPONENT_GROUP","client":"29795b348bc09db4","uuid":"cc5f7e8a0b787983","updateTime":1797699697477,"version":"1797699697477","editVersion":"4.1.128","user":{}}|
+{"type":"META","ticket":612,"id":"META"}||{"title":"","schematicId":"a398f86fd16fab92","belong":"29cf5b50f3f92e8c","parent":""}|
+{"type":"META_Z_INDEX","ticket":613,"id":"META_Z_INDEX"}||{"zIndex":0}
+{"type":"DOCHEAD"}||{"docType":"COMPONENT_GROUP_DATA","client":"29795b348bc09db4","uuid":"395261025524b7fd@aa11bb22cc33dd44","version":"1","editVersion":"4.1.128","user":{}}|
+{"type":"GROUP_DATA","ticket":700,"id":"da17b3ce055089b5"}||{"Add into BOM":"no"}|
+{"type":"GROUP_DATA","ticket":701,"id":"b50694dd144548f5"}||{"Add into BOM":"no"}|
+{"type":"DOCHEAD","ticket":702}||{"docType":"VARIANT","client":"29795b348bc09db4","uuid":"aa11bb22cc33dd44ee","version":"1","editVersion":"4.1.128","user":{}}|
+{"type":"META","ticket":702,"id":"META"}||{"title":"VariantB","schematicId":"a398f86fd16fab92","description":"derived synthetic example: R2 and LED1 not fitted"}|
+{"type":"DOCHEAD","ticket":703}||{"docType":"COMPONENT_GROUP","client":"29795b348bc09db4","uuid":"aa11bb22cc33dd44","version":"1","editVersion":"4.1.128","user":{}}|
+{"type":"META","ticket":703,"id":"META"}||{"title":"","schematicId":"a398f86fd16fab92","belong":"aa11bb22cc33dd44ee","parent":""}|

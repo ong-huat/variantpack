@@ -224,18 +224,23 @@ def generate(project_dir, out_dir):
     write_csv(out_dir / "cpl-Basic.csv", cpl_rows(components))
     variants = parse_variants(project_dir)
     summary = {"components": len(components), "variants": []}
-    diff = []
+    dnp_by_variant = {}
     for variant in variants:
         kept, dnp = variant_components(components, variant)
         write_csv(out_dir / f"bom-{variant['name']}.csv", bom_rows(kept))
         write_csv(out_dir / f"cpl-{variant['name']}.csv", cpl_rows(kept))
         summary["variants"].append(
             {"name": variant["name"], "fitted": len(kept), "dnp": dnp})
+        dnp_by_variant[variant["name"]] = set(dnp)
+    if variants:
+        # 一行一器件、一列一变体；旧写法每变体追加整表，多变体时列对不齐会崩
+        diff = []
         for c in components:
-            diff.append({"位号": c["designator"], "型号": c["manufacturer_part"],
-                         "Basic": "装配",
-                         variant["name"]: "不装配" if c["designator"] in dnp else "装配"})
-    if diff:
+            row = {"位号": c["designator"], "型号": c["manufacturer_part"],
+                   "Basic": "装配"}
+            for name, dnp in dnp_by_variant.items():
+                row[name] = "不装配" if c["designator"] in dnp else "装配"
+            diff.append(row)
         write_csv(out_dir / "variant-diff.csv", diff)
     from .audit import audit, write_audit_reports
     summary["audit"] = write_audit_reports(out_dir, audit(components, variants))
