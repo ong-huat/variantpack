@@ -32,7 +32,7 @@ def test_synthetic_faults():
              _comp("C1", x_mm=None)]                        # 缺坐标
     variants = [{"name": "Alt", "overrides": {
         "R9": {"Add into BOM": "no"},                       # 不存在的位号
-        "R2": {"Supplier Part": "C999"}}}]                  # 未验证字段
+        "R2": {"Custom Field": "x"}}}]                      # 未验证字段
     rules = {f["rule"] for f in audit(comps, variants)}
     assert rules == {"duplicate-designator", "missing-lcsc-part",
                      "footprint-mismatch", "missing-coordinates",
@@ -47,7 +47,22 @@ def test_empty_variant():
     assert findings[0]["severity"] == "error"
 
 
+def test_substitute_rules():
+    comps = [_comp("R1"), _comp("R2")]
+    ok = [{"name": "Alt", "overrides": {"R1": {
+        "Manufacturer Part": "RC0603FR-0710KL", "Supplier Part": "C25804",
+        "Supplier Footprint": "0603"}}}]
+    assert audit(comps, ok) == []  # 换料齐全不误报
+    bad = [{"name": "Alt", "overrides": {
+        "R1": {"Manufacturer Part": "RC0805FR-0710KL"},        # 缺新 LCSC
+        "R2": {"Supplier Footprint": "0805"}}}]                # 封装对不上
+    rules = {f["rule"] for f in audit(comps, bad)}
+    assert rules == {"substitute-without-lcsc",
+                     "substitute-footprint-mismatch"}, rules
+
+
 if __name__ == "__main__":
     test_real_sample_clean(); test_synthetic_faults(); test_empty_variant()
+    test_substitute_rules()
     print("审计断言通过：真实样本 0 冲突、--check 退出码 0；"
-          "合成含错工程 6 类规则全检出；全不装配变体判 error")
+          "合成含错工程 6 类规则全检出；全不装配判 error；替代件两规则检出且齐全不误报")

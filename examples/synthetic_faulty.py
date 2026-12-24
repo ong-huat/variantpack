@@ -26,7 +26,7 @@ def synthetic_case():
              _comp("C1", x_mm=None)]
     variants = [{"name": "Alt", "overrides": {
         "R9": {"Add into BOM": "no"},
-        "R2": {"Supplier Part": "C999"}}}]
+        "R2": {"Custom Field": "x"}}}]
     return audit(comps, variants)
 
 

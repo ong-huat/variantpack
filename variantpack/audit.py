@@ -8,8 +8,10 @@
 - footprint-mismatch (warning)：PCB 封装名与器件 Supplier Footprint 对不上，
   替代料换封装未同步的典型症状
 - unknown-override-designator (error)：变体覆盖指向不存在的位号（改名/删件后残留）
-- unrecognized-override (warning)：覆盖了尚未验证的字段（如替代件字段），
+- unrecognized-override (warning)：覆盖了尚未验证的字段，
   本工具不会假装已应用，须人工确认该变体包
+- substitute-without-lcsc (warning)：替代件换了型号却没给新 LCSC 编号，SMT 无法自动匹配
+- substitute-footprint-mismatch (warning)：替代件封装与 PCB 封装对不上，疑似换料未核封装
 - dnp-in-cpl (error)：不装配器件仍出现在该变体贴片坐标里
 - empty-variant (error)：变体把全部器件设为不装配
 """
@@ -17,7 +19,8 @@ import json
 import re
 from pathlib import Path
 
-KNOWN_OVERRIDE_KEYS = {"Add into BOM"}
+KNOWN_OVERRIDE_KEYS = {"Add into BOM", "Manufacturer Part", "Supplier Part",
+                       "LCSC Part Name", "Manufacturer", "Supplier Footprint"}
 
 
 def _finding(severity, rule, designator, variant, message):
@@ -76,6 +79,19 @@ def audit(components, variants):
                         "本工具未应用，须人工确认"))
             if str(override.get("Add into BOM", "")).lower() == "no":
                 dnp.add(d)
+            if override.get("Manufacturer Part") and not override.get("Supplier Part"):
+                findings.append(_finding(
+                    "warning", "substitute-without-lcsc", d, name,
+                    f"变体 {name} 的 {d} 替代料 {override['Manufacturer Part']} "
+                    "未给新 LCSC 编号，SMT 需人工匹配"))
+            sub_fp = _norm(override.get("Supplier Footprint", ""))
+            comp = next((c for c in components if c.get("designator") == d), None)
+            if sub_fp and comp and sub_fp not in _norm(comp.get("footprint", "")):
+                findings.append(_finding(
+                    "warning", "substitute-footprint-mismatch", d, name,
+                    f"变体 {name} 的 {d} 替代料封装 "
+                    f"{override['Supplier Footprint']} 与 PCB 封装 "
+                    f"{comp.get('footprint')} 对不上"))
         fitted = [c for c in components if c.get("designator") not in dnp]
         leaked = [c["designator"] for c in fitted if c.get("designator") in dnp]
         for d in leaked:

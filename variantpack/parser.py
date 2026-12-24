@@ -173,15 +173,31 @@ def parse_variants(project_dir):
     return sorted(variants.values(), key=lambda v: v["name"])
 
 
+# .evar 覆盖键与 DEVICE 属性同名（Add into BOM 已由真实样本验证）；
+# 替代件按同一命名应用到器件副本，BOM/CPL 随之换料，坐标/封装（PCB 物理属性）不动。
+# 真实 EDA 替代件样本尚未取得，此映射以合成 .evar 自测，README 如实标注。
+SUBSTITUTE_FIELDS = {
+    "Manufacturer Part": "manufacturer_part",
+    "Supplier Part": "lcsc_part",
+    "LCSC Part Name": "lcsc_name",
+    "Manufacturer": "manufacturer",
+    "Supplier Footprint": "supplier_footprint",
+}
+
+
 def variant_components(components, variant):
-    """按变体覆盖过滤器件：Add into BOM=no 的不装配，其余保留。"""
+    """按变体覆盖生成器件表：Add into BOM=no 不装配；替代件字段覆盖到副本。"""
     kept, dnp = [], []
     for c in components:
         override = variant["overrides"].get(c["designator"], {})
         if str(override.get("Add into BOM", "")).lower() == "no":
             dnp.append(c["designator"])
-        else:
-            kept.append(c)
+            continue
+        applied = {SUBSTITUTE_FIELDS[k]: v for k, v in override.items()
+                   if k in SUBSTITUTE_FIELDS and v not in (None, "")}
+        if applied:
+            c = {**c, **applied, "substituted": True}
+        kept.append(c)
     return kept, dnp
 
 
@@ -224,14 +240,20 @@ def generate(project_dir, out_dir):
     write_csv(out_dir / "cpl-Basic.csv", cpl_rows(components))
     variants = parse_variants(project_dir)
     summary = {"components": len(components), "variants": []}
-    dnp_by_variant = {}
+    dnp_by_variant, cell_by_variant = {}, {}
     for variant in variants:
         kept, dnp = variant_components(components, variant)
         write_csv(out_dir / f"bom-{variant['name']}.csv", bom_rows(kept))
         write_csv(out_dir / f"cpl-{variant['name']}.csv", cpl_rows(kept))
-        summary["variants"].append(
-            {"name": variant["name"], "fitted": len(kept), "dnp": dnp})
+        substituted = [c["designator"] for c in kept if c.get("substituted")]
+        entry = {"name": variant["name"], "fitted": len(kept), "dnp": dnp}
+        if substituted:
+            entry["substituted"] = substituted
+        summary["variants"].append(entry)
         dnp_by_variant[variant["name"]] = set(dnp)
+        cell_by_variant[variant["name"]] = {
+            c["designator"]: (f"替代料 {c['manufacturer_part']}"
+                              if c.get("substituted") else "装配") for c in kept}
     if variants:
         # 一行一器件、一列一变体；旧写法每变体追加整表，多变体时列对不齐会崩
         diff = []
@@ -239,7 +261,8 @@ def generate(project_dir, out_dir):
             row = {"位号": c["designator"], "型号": c["manufacturer_part"],
                    "Basic": "装配"}
             for name, dnp in dnp_by_variant.items():
-                row[name] = "不装配" if c["designator"] in dnp else "装配"
+                row[name] = ("不装配" if c["designator"] in dnp
+                             else cell_by_variant[name][c["designator"]])
             diff.append(row)
         write_csv(out_dir / "variant-diff.csv", diff)
     from .audit import audit, write_audit_reports
@@ -268,7 +291,8 @@ def main(argv=None):
         return 1
     print(f"器件 {s['components']} 个，输出到 {args.out}/")
     for v in s["variants"]:
-        print(f"变体 {v['name']}：装配 {v['fitted']} 个，不装配 {v['dnp'] or '无'}")
+        extra = f"，替代料 {v['substituted']}" if v.get("substituted") else ""
+        print(f"变体 {v['name']}：装配 {v['fitted']} 个，不装配 {v['dnp'] or '无'}{extra}")
     a = s["audit"]
     print(f"冲突审计：error {a['errors']} 项，warning {a['warnings']} 项（audit.md / audit.json）")
     if args.check and a["errors"]:
